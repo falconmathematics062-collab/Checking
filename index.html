@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BrainBites</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              slate: { 950: '#020617' },
+            }
+          }
+        }
+      }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      html, body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+        background-color: #f8fafc; /* bg-slate-50 */
+        color: #1e293b; /* text-slate-800 */
+      }
+      html.dark body {
+        background-color: #020617; /* bg-slate-950 */
+        color: #cbd5e1; /* text-slate-300 */
+      }
+      #root {
+        height: 100%;
+        overflow-y: auto;
+      }
+      #background-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -10;
+        background: linear-gradient(315deg, #e0f2fe, #f3e8ff, #dbeafe);
+        background-size: 400% 400%;
+        animation: gradientWave 25s ease infinite;
+      }
+      html.dark #background-container {
+        background: linear-gradient(315deg, #4338ca, #8b5cf6, #38bdf8);
+      }
+
+      @keyframes gradientWave {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+
+      .animated-symbol {
+          position: absolute;
+          color: rgba(139, 92, 246, 0.15); /* Slightly darker for light mode */
+          font-size: 20px;
+          user-select: none;
+          animation: float 25s infinite linear;
+      }
+      html.dark .animated-symbol {
+          color: rgba(139, 92, 246, 0.08); /* Faint Violet */
+      }
+
+      @keyframes float {
+          0% {
+              transform: translateY(100vh) rotate(0deg);
+              opacity: 0;
+          }
+          10%, 90% {
+            opacity: 1;
+          }
+          100% {
+              transform: translateY(-10vh) rotate(720deg);
+              opacity: 0;
+          }
+      }
+       @keyframes fade-in {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .animate-fade-in {
+        animation: fade-in 0.5s ease-out forwards;
+      }
+      .selection-card {
+        background-color: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(203, 213, 225, 1); /* slate-200 */
+        border-radius: 0.5rem;
+        padding: 0.75rem;
+        text-align: center;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.2s ease-in-out;
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0);
+        color: #334155;
+      }
+      html.dark .selection-card {
+        background-color: rgba(30, 41, 59, 0.5); /* bg-slate-800/50 */
+        border: 1px solid rgba(100, 116, 139, 0.5); /* border-slate-600/50 */
+        color: #cbd5e1;
+      }
+      .selection-card:hover {
+        background-color: rgba(241, 245, 249, 1);
+        border-color: rgba(139, 92, 246, 0.5);
+        transform: translateY(-2px);
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0.1);
+      }
+      html.dark .selection-card:hover {
+        background-color: rgba(51, 65, 85, 0.7); /* bg-slate-700/70 */
+        border-color: rgba(139, 92, 246, 0.7); /* border-violet-500/70 */
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
+      }
+      .selection-card.selected {
+        background-color: rgba(14, 165, 233, 0.1); /* bg-sky-500/10 */
+        border-color: rgba(14, 165, 233, 1); /* border-sky-500 */
+        color: #0284c7; /* text-sky-600 */
+        box-shadow: 0 0 20px rgba(14, 165, 233, 0.2);
+        transform: translateY(-2px);
+      }
+      html.dark .selection-card.selected {
+        background-color: rgba(14, 165, 233, 0.2); /* bg-sky-500/20 */
+        color: #38bdf8; /* text-sky-400 */
+        box-shadow: 0 0 20px rgba(14, 165, 233, 0.4);
+      }
+
+      /* Animated Border */
+      @keyframes animated-border {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .animated-gradient-border {
+        background-size: 200% 200%;
+        animation: animated-border 5s ease infinite;
+      }
+
+      /* Splash Screen Sparkle Animation */
+      @keyframes sparkle {
+        0%, 100% { transform: scale(0); opacity: 0; }
+        50% { transform: scale(1); opacity: 1; }
+      }
+      .sparkle-1 { animation: sparkle 1.5s infinite; animation-delay: 0s; }
+      .sparkle-2 { animation: sparkle 1.5s infinite; animation-delay: 0.3s; }
+      .sparkle-3 { animation: sparkle 1.5s infinite; animation-delay: 0.6s; }
+
+      /* Onboarding Slide Animation */
+      @keyframes slide-in {
+        from { opacity: 0; transform: translateX(20px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+      .animate-slide-in {
+        animation: slide-in 0.4s ease-out forwards;
+      }
+
+      /* Hide Scrollbar */
+      #root::-webkit-scrollbar {
+        display: none;
+      }
+      #root {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+      }
+      
+      /* Utility class to hide scrollbar on other elements */
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .no-scrollbar {
+        -ms-overflow-style: none;  /* IE and Edge */
+        scrollbar-width: none;  /* Firefox */
+      }
+
+
+      /* Practice Screen Animations & Styles */
+      @keyframes green-glow {
+        0% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.5), inset 0 0 5px rgba(74, 222, 128, 0.3); }
+        50% { box-shadow: 0 0 25px rgba(74, 222, 128, 0.8), inset 0 0 10px rgba(74, 222, 128, 0.5); }
+        100% { box-shadow: 0 0 5px rgba(74, 222, 128, 0.5), inset 0 0 5px rgba(74, 222, 128, 0.3); }
+      }
+      .animate-green-glow {
+        animation: green-glow 1.5s ease-in-out infinite;
+      }
+
+      @keyframes red-bounce {
+        0%, 100% { transform: translateX(0); }
+        10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+        20%, 40%, 60%, 80% { transform: translateX(4px); }
+      }
+      .animate-red-bounce {
+        animation: red-bounce 0.6s ease;
+      }
+      
+      .pastel-card {
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        border-radius: 1rem;
+        padding: 1.5rem;
+      }
+      html.dark .pastel-card {
+         border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      
+      .pastel-blue { background-color: rgba(56, 189, 248, 0.2); }
+      .pastel-violet { background-color: rgba(139, 92, 246, 0.2); }
+      .pastel-purple { background-color: rgba(168, 85, 247, 0.2); }
+      .pastel-green { background-color: rgba(74, 222, 128, 0.2); }
+      
+      html.dark .pastel-blue { background-color: rgba(56, 189, 248, 0.1); }
+      html.dark .pastel-violet { background-color: rgba(139, 92, 246, 0.1); }
+      html.dark .pastel-purple { background-color: rgba(168, 85, 247, 0.1); }
+      html.dark .pastel-green { background-color: rgba(74, 222, 128, 0.1); }
+
+      /* Profile Screen */
+      @keyframes pastel-rainbow-border {
+        0% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+        100% { background-position: 0% 50%; }
+      }
+      .animated-pastel-border {
+        background: linear-gradient(60deg, #a78bfa, #8b5cf6, #38bdf8, #4f46e5, #a78bfa);
+        background-size: 300% 300%;
+        animation: pastel-rainbow-border 8s ease infinite;
+      }
+
+      .stat-card {
+        border-radius: 0.75rem;
+        padding: 1rem;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+      }
+      html.dark .stat-card {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* Candy Button */
+      .candy-button {
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+        box-shadow: 
+          inset 0 1px 1px rgba(255, 255, 255, 0.25), 
+          0 4px 8px rgba(0, 0, 0, 0.1),
+          0 0 20px rgba(14, 165, 233, 0.2);
+        transition: all 0.15s ease-in-out;
+      }
+      html.dark .candy-button {
+         box-shadow: 
+          inset 0 1px 1px rgba(255, 255, 255, 0.25), 
+          0 4px 8px rgba(0, 0, 0, 0.3),
+          0 0 20px rgba(14, 165, 233, 0.4);
+      }
+      .candy-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 
+          inset 0 1px 1px rgba(255, 255, 255, 0.3), 
+          0 6px 12px rgba(0, 0, 0, 0.2),
+          0 0 30px rgba(14, 165, 233, 0.3);
+      }
+      html.dark .candy-button:hover {
+        box-shadow: 
+          inset 0 1px 1px rgba(255, 255, 255, 0.3), 
+          0 6px 12px rgba(0, 0, 0, 0.3),
+          0 0 30px rgba(14, 165, 233, 0.5);
+      }
+      .candy-button:active {
+        transform: translateY(1px);
+        box-shadow: 
+          inset 0 2px 2px rgba(0, 0, 0, 0.2), 
+          0 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+       .candy-button-pastel {
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+        box-shadow: 
+          inset 0 1px 1px rgba(255, 255, 255, 0.7), 
+          0 4px 8px rgba(0, 0, 0, 0.2);
+        transition: all 0.15s ease-in-out;
+      }
+      .candy-button-pastel:hover {
+        transform: translateY(-2px);
+      }
+      .candy-button-pastel:active {
+        transform: translateY(1px);
+        box-shadow: inset 0 2px 2px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Progress Ring */
+      .progress-ring__circle {
+        transition: stroke-dashoffset 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+
+      /* Confetti */
+      .confetti-container {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 999;
+      }
+      .confetti-piece {
+        position: absolute;
+        width: 8px;
+        height: 16px;
+        opacity: 0;
+        animation: drop 3s ease-out forwards;
+      }
+       @keyframes drop {
+        0% { transform: translateY(-100px) rotateZ(0deg); opacity: 1; }
+        100% { transform: translateY(500px) rotateZ(720deg); opacity: 0; }
+      }
+      
+      /* New Logo Animation */
+      @keyframes draw-in-logo {
+        from { stroke-dashoffset: 300; }
+        to { stroke-dashoffset: 0; }
+      }
+      .logo-b-path {
+        stroke-dasharray: 300;
+        stroke-dashoffset: 300;
+        animation: draw-in-logo 1.5s ease-out forwards;
+      }
+      
+      /* New Logo Plus Animation */
+      @keyframes draw-in-plus {
+        to { stroke-dashoffset: 0; }
+      }
+      .logo-plus-vertical, .logo-plus-horizontal {
+        stroke-dasharray: 20;
+        stroke-dashoffset: 20;
+        animation: draw-in-plus 0.5s ease-out forwards;
+      }
+      .logo-plus-vertical {
+        animation-delay: 1s;
+      }
+      .logo-plus-horizontal {
+        animation-delay: 1.2s;
+      }
+
+      /* Flashcard Flip Animation */
+      .transform-preserve-3d {
+        transform-style: preserve-3d;
+      }
+      .backface-hidden {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+      .rotate-y-180 {
+        transform: rotateY(180deg);
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.27.0"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="background-container"></div>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>

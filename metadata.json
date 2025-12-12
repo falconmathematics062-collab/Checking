@@ -1,0 +1,7 @@
+{
+  "name": "deploy 11",
+  "description": "BrainBites: Your friendly AI tutor to explain Maths concepts for Karnataka PUC 1st year students using the NCERT syllabus. Get simple explanations, real-life examples, and exam tips.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
