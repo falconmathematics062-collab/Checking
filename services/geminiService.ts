@@ -1,13 +1,15 @@
 
 import { GoogleGenAI, Type } from "@google/genai";
 
-const API_KEY = process.env.API_KEY;
+const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
-if (!API_KEY) {
-  throw new Error("API_KEY environment variable not set.");
-}
-
-const ai = new GoogleGenAI({ apiKey: API_KEY });
+// Helper to sanitize JSON string (remove markdown code blocks if present)
+const sanitizeJson = (text: string): string => {
+  if (!text) return "";
+  // Remove ```json and ``` wrapping if present
+  let sanitized = text.replace(/```json/g, "").replace(/```/g, "");
+  return sanitized.trim();
+};
 
 // --- Explanation Service ---
 
@@ -118,7 +120,9 @@ export const generatePracticeQuestions = async (topic: string, classLevel: strin
             },
         });
         
-        const jsonText = response.text ? response.text.trim() : '';
+        const rawText = response.text || '';
+        const jsonText = sanitizeJson(rawText);
+        
         if (!jsonText) throw new Error("Empty response from API");
         
         const parsed = JSON.parse(jsonText);
@@ -259,7 +263,9 @@ export const generatePreviousYearQuestions = async (classLevel: string, chapterN
             },
         });
         
-        const jsonText = response.text ? response.text.trim() : '';
+        const rawText = response.text || '';
+        const jsonText = sanitizeJson(rawText);
+
         if (!jsonText) throw new Error("Empty response from API");
 
         const parsed = JSON.parse(jsonText);
@@ -326,7 +332,9 @@ export const generateFlashcards = async (classLevel: string, chapterName: string
             },
         });
 
-        const jsonText = response.text ? response.text.trim() : '';
+        const rawText = response.text || '';
+        const jsonText = sanitizeJson(rawText);
+
         if (!jsonText) throw new Error("Empty response from API");
 
         const parsed = JSON.parse(jsonText);
